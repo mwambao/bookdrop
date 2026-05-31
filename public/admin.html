@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BookDrop — Admin</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="sidebar-logo">Book<span>Drop</span></div>
+      <nav>
+        <a class="nav-link" href="/">🔍 Search</a>
+        <a class="nav-link" href="/downloads">📚 Downloads</a>
+        <a class="nav-link" href="/profile">👤 Profile</a>
+        <a class="nav-link" href="/admin">⚙️ Admin</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-user" id="sidebar-name"></div>
+        <div id="sidebar-email" style="font-size:11px;margin-bottom:8px"></div>
+        <button class="btn btn-outline btn-sm" id="logout-btn">Sign out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="page-title">Admin Dashboard</div>
+      <p class="page-sub">All users' books and system-wide statistics.</p>
+
+      <!-- Stats -->
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card"><div class="stat-value" id="stat-books">—</div><div class="stat-label">Total books</div></div>
+        <div class="stat-card"><div class="stat-value" id="stat-sent">—</div><div class="stat-label">Sent to Kindle</div></div>
+        <div class="stat-card"><div class="stat-value" id="stat-users">—</div><div class="stat-label">Users</div></div>
+        <div class="stat-card"><div class="stat-value" id="stat-storage">—</div><div class="stat-label">Storage (MB)</div></div>
+      </div>
+
+      <!-- Filters -->
+      <div class="filters">
+        <div>
+          <label style="display:block;font-size:12px;color:var(--text-muted);margin-bottom:4px">User</label>
+          <select id="filter-user" onchange="applyFilters()">
+            <option value="">All users</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;color:var(--text-muted);margin-bottom:4px">Status</label>
+          <select id="filter-status" onchange="applyFilters()">
+            <option value="">All statuses</option>
+            <option value="downloaded">Downloaded</option>
+            <option value="sent">Sent</option>
+            <option value="failed">Failed</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;color:var(--text-muted);margin-bottom:4px">From</label>
+          <input type="date" id="filter-from" onchange="applyFilters()" />
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;color:var(--text-muted);margin-bottom:4px">To</label>
+          <input type="date" id="filter-to" onchange="applyFilters()" />
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="clearFilters()">Clear</button>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Title</th>
+                <th>Filename</th>
+                <th>Format</th>
+                <th>Size</th>
+                <th>Downloaded</th>
+                <th>Sent</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="admin-body">
+              <tr><td colspan="8"><div class="empty"><div class="empty-icon">⏳</div>Loading…</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="/js/auth-guard.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

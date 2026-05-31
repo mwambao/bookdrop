@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BookDrop — Sign in</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-logo">Book<span>Drop</span></div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('signin')">Sign in</button>
+        <button class="tab-btn" onclick="showTab('register')">Register</button>
+      </div>
+
+      <!-- Sign in -->
+      <div id="tab-signin">
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" type="email" id="signin-email" placeholder="you@example.com" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-input" type="password" id="signin-password" placeholder="••••••••" />
+        </div>
+        <button class="btn btn-primary" style="width:100%" id="signin-btn" onclick="signIn()">Sign in</button>
+        <p id="signin-error" style="color:var(--red);font-size:12px;margin-top:10px;display:none"></p>
+      </div>
+
+      <!-- Register -->
+      <div id="tab-register" style="display:none">
+        <div class="form-group">
+          <label class="form-label">Display name</label>
+          <input class="form-input" type="text" id="reg-name" placeholder="Jane Doe" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" type="email" id="reg-email" placeholder="you@example.com" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password <span style="color:var(--text-muted)">(min 8 chars)</span></label>
+          <input class="form-input" type="password" id="reg-password" placeholder="••••••••" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Kindle email <span style="color:var(--text-muted)">(optional)</span></label>
+          <input class="form-input" type="email" id="reg-kindle" placeholder="you@kindle.com" />
+        </div>
+        <button class="btn btn-primary" style="width:100%" id="register-btn" onclick="register()">Create account</button>
+        <p id="reg-error" style="color:var(--red);font-size:12px;margin-top:10px;display:none"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+
+  <script>
+    let auth;
+
+    async function init() {
+      const config = await fetch('/api/config').then(r => r.json());
+      const app = firebase.initializeApp(config);
+      auth = firebase.auth();
+
+      // Already logged in?
+      auth.onAuthStateChanged(user => {
+        if (user) window.location.href = '/';
+      });
+    }
+
+    init();
+
+    function showTab(name) {
+      document.getElementById('tab-signin').style.display = name === 'signin' ? '' : 'none';
+      document.getElementById('tab-register').style.display = name === 'register' ? '' : 'none';
+      document.querySelectorAll('.tab-btn').forEach((b, i) => {
+        b.classList.toggle('active', (i === 0 && name === 'signin') || (i === 1 && name === 'register'));
+      });
+    }
+
+    async function signIn() {
+      const email = document.getElementById('signin-email').value.trim();
+      const password = document.getElementById('signin-password').value;
+      const btn = document.getElementById('signin-btn');
+      const err = document.getElementById('signin-error');
+
+      err.style.display = 'none';
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Signing in…';
+
+      try {
+        await auth.signInWithEmailAndPassword(email, password);
+        window.location.href = '/';
+      } catch (e) {
+        err.textContent = friendlyError(e.code);
+        err.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Sign in';
+      }
+    }
+
+    async function register() {
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-password').value;
+      const kindle = document.getElementById('reg-kindle').value.trim();
+      const btn = document.getElementById('register-btn');
+      const err = document.getElementById('reg-error');
+
+      err.style.display = 'none';
+
+      if (password.length < 8) {
+        err.textContent = 'Password must be at least 8 characters.';
+        err.style.display = 'block';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Creating account…';
+
+      try {
+        const cred = await auth.createUserWithEmailAndPassword(email, password);
+        const token = await cred.user.getIdToken();
+
+        // Persist profile in Firestore via our API
+        await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ uid: cred.user.uid, displayName: name, email, kindleEmail: kindle }),
+        });
+
+        window.location.href = '/';
+      } catch (e) {
+        err.textContent = friendlyError(e.code) || e.message;
+        err.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Create account';
+      }
+    }
+
+    function friendlyError(code) {
+      return {
+        'auth/user-not-found': 'No account found with that email.',
+        'auth/wrong-password': 'Incorrect password.',
+        'auth/email-already-in-use': 'An account already exists with that email.',
+        'auth/weak-password': 'Password is too weak.',
+        'auth/invalid-email': 'Invalid email address.',
+        'auth/invalid-credential': 'Invalid email or password.',
+      }[code] || 'Something went wrong. Please try again.';
+    }
+
+    // Allow Enter key to submit
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return;
+      const active = document.getElementById('tab-signin').style.display !== 'none';
+      active ? signIn() : register();
+    });
+  </script>
+</body>
+</html>

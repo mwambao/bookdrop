@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BookDrop — Search</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">Book<span>Drop</span></div>
+      <nav>
+        <a class="nav-link" href="/"><span class="nav-icon">🔍</span> Search</a>
+        <a class="nav-link" href="/downloads"><span class="nav-icon">📚</span> Downloads</a>
+        <a class="nav-link" href="/profile"><span class="nav-icon">👤</span> Profile</a>
+        <span id="admin-link" style="display:none">
+          <a class="nav-link" href="/admin"><span class="nav-icon">⚙️</span> Admin</a>
+        </span>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sidebar-user" id="sidebar-name"></div>
+        <div id="sidebar-email" style="font-size:11px;margin-bottom:8px"></div>
+        <button class="btn btn-outline btn-sm" id="logout-btn">Sign out</button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <div class="page-title">Search &amp; Download</div>
+      <p class="page-sub">Enter one or more book titles, comma-separated. We'll find and download each one.</p>
+
+      <div class="card search-area">
+        <div class="form-group">
+          <label class="form-label">Book titles</label>
+          <textarea
+            class="form-input"
+            id="titles-input"
+            placeholder="Diary of a Wimpy Kid, Dog Days, Cabin Fever"
+          ></textarea>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <button class="btn btn-primary" id="search-btn" onclick="startSearch()">
+            🔍 Search &amp; Download
+          </button>
+          <button class="btn btn-danger" id="cancel-btn" onclick="cancelSearch()" style="display:none">
+            ✕ Cancel
+          </button>
+          <span id="search-status" style="color:var(--text-muted);font-size:13px"></span>
+        </div>
+      </div>
+
+      <ul class="progress-list" id="progress-list"></ul>
+
+      <div id="done-banner" style="display:none;margin-top:16px">
+        <a class="btn btn-outline" href="/downloads">📚 View Downloads</a>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="/js/auth-guard.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>
